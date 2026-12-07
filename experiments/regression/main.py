@@ -173,6 +173,13 @@ def _bgp_predict_wrapper(model, *args, **kwargs):
     return mean, cov
 
 
+def _as_numpy(value):
+    """Return a NumPy array, detaching a torch tensor when that is what predict() built."""
+    if hasattr(value, "detach"):
+        value = value.detach().cpu().numpy()
+    return np.asarray(value)
+
+
 def get_performance(means, stds, targets):
     """
     Compute prediction metrics MNLP, MAE, and RMSE
@@ -219,7 +226,12 @@ if __name__ == "__main__":
     train(model, args.model)
     
     # Assert xg_test is current task?
-    pred_mean, pred_std = predict(model, args.model, system, xr_test)
+    pred_mean, pred_var = predict(model, args.model, system, xr_test)
+    # GP, BGP, EGP, and BEGP all return predictive variance in the second
+    # slot (see BayesianGP.predict_y and predict_function_begp). MNLP's
+    # Gaussian log-density and the ±2σ ribbons need the standard deviation.
+    pred_mean = _as_numpy(pred_mean)
+    pred_std = np.sqrt(np.maximum(_as_numpy(pred_var), 0.0))
     performance = get_performance(pred_mean, pred_std, y_test)
 
     if args.show:

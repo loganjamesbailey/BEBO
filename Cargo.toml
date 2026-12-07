@@ -1,0 +1,14 @@
+[package]
+name = "bebo"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Closed-form numerical core from Bayesian embeddings for Bayesian optimization (Atkinson et al., 2020)."
+readme = "PORT.md"
+
+[dependencies]
+libm = "0.2"
+
+[lib]
+path = "rust/src/lib.rs"

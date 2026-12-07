@@ -171,9 +171,13 @@ def predict_function_begp(model, system, xr, diag=True, n_samples=32):
         if n_samples == 1:
             v = v3[0]
         else:
-            # Unbiased cov:
-            cov_mean = ((m3 - m) @ transpose_3d(m3 - m)).sum(**dim_kwarg) / \
-                (m.shape[0] - 1)
+            # Unbiased covariance of the sampled predictive means.
+            # The sample axis is 0 of m3 (S draws). Dividing by m.shape[0] - 1
+            # used the test-point count instead, which is zero for a single
+            # test location and otherwise scales the covariance by (S-1)/(N-1).
+            cov_mean = ((m3 - m) @ transpose_3d(m3 - m)).sum(**dim_kwarg) / (
+                m3.shape[0] - 1
+            )
             mean_cov = v3.mean(**dim_kwarg)
             v = cov_mean + mean_cov
 
